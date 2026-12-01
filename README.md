@@ -551,52 +551,47 @@ Notes:
 
 ## 3D-printed parts (`cad/`)
 
-**No holes in the case.** Version 3 of the parts keeps the Apache 4800 watertight: nothing is cut into the walls. While the deck is open, the power and network cables run out over the rim through the **cable organizer** on the left wall. To travel, unplug them, coil them into a storage bin and close the lid. The organizer's top stays below the lid's seal, so it can stay in.
+![The deck, lid open](cad/renders/deck_open.png)
 
-![The deck in Blender, lid open](cad/assembly_render.png)
+**No holes in the case.** The Apache 4800 stays watertight: nothing is cut into the walls. While the deck is open, the power and network cables run out over the rim through the **cable organizer** on the left wall. To travel, unplug them, coil them into a storage bin and close the lid. The organizer's top stays below the lid's seal, so it can stay in.
 
-**Layout** (top view, front = the latch side, where you sit):
-* **Front row**, every device with its ports facing you and a 40 mm channel in front for the plugs: the **Netgear GS105 switch** (its holder is built into the front-left floor tile), the **Pi 5** in its CanaKit case, the **80 mm USB fan** (blows straight up, pulling air from the PC's side and the floor vents), and the **Minisforum UM870 Slim PC** on its honeycomb plinth.
+**Built to print fast:** about **8 hours and 260 g of PLA** in total (rough estimate, `build.cmd` prints it per part). There are no floor tiles or full trays. Small corner guides and U-brackets hold each device and stick straight to the case floor with **VHB tape**.
+
+**Layout** (front = the latch side, where you sit):
+* **Front row**, every device with its ports facing you and a 40 mm channel in front for the plugs: the **Netgear GS105 switch**, the **Pi 5** in its CanaKit case, the **80 mm USB fan** (on a stand, blowing straight up and pulling air from the PC's side vents), and the **Minisforum UM870 Slim PC**.
 * **Middle:** two **storage bins** (cables, adapters, an SSD) and open **cable room behind the PC**, so its back ports are reachable from above.
-* **Back row**, along the hinge: the **power strip bay** (low walls + Velcro straps, so any strip up to about 250 × 70 × 50 mm fits) and the **PC power brick cradle** (air gap underneath).
+* **Back row**, along the hinge: the **power strip** (any strip up to 70 mm wide, any length) and the **PC power brick**, each in two U-brackets.
 * **Left wall:** the **cable organizer**: 6 snap-in slots (2 for power cords, 4 for thinner cables).
 
 The deck runs with the lid **open**: with no vents in the case, the fan blows the PC's heat out of the top. The temperature watchdog covers a closed lid by mistake.
 
-All sizes are in **`cad/params.scad`**, taken from the makers' published specs (UM870 Slim 130 × 126.5 × 50.4, GS105 94 × 100 × 27, VA1655 359 × 227). The few things with no published size are marked **`[MEASURE]`**. Change a number and run **`cad/build.cmd`**: it re-exports every STL into `cad/stl/`, checks each one fits the printer, and (if Blender is installed) rebuilds the renders and checks that the lid still closes. You need OpenSCAD: `winget install OpenSCAD.OpenSCAD`.
+All sizes are in **`cad/params.scad`**, from the makers' published specs (UM870 Slim 130 × 126.5 × 50.4, GS105 94 × 100 × 27, VA1655 359 × 227). Two things have no published size and are marked **`[MEASURE]`**: the **PC power brick** (`brick`, 150 × 65 × 35; the brackets only care about its 65 mm width) and the **Pi's CanaKit case** (`pi_case`, 65 × 95 × 30). Change a number and run **`cad/build.cmd`**: it re-exports every STL into `cad/stl/`, checks each fits the printer and estimates time and filament, and (if Blender is installed) re-renders the pictures and checks the lid still closes. You need OpenSCAD: `winget install OpenSCAD.OpenSCAD`.
 
-### Before printing, check these `[MEASURE]` values
-1. **Case floor** (`tray`, 444 × 312, corner radius `tray_r` 20): print **`00_fit_check`** first. It's a thin corner gauge: put it in each corner of the empty case. If its outer edge touches both walls with no gap, the floor tiles fit. If not, measure and change `tray` / `tray_r`.
-2. **PC power brick** (`brick`, 150 × 65 × 35): Minisforum doesn't publish its size, so measure yours. The cradle's ends are open, so a longer brick is fine; a wider one needs `brick` changed.
-3. **Pi case** (`pi_case`, 65 × 95 × 30): CanaKit doesn't publish the case size.
-4. **Monitor edges** (`mon_thick` 20 / `mon_thin` 10, `thick_edge`): measured earlier. The datasheet only lists 17 mm overall.
-
-There are **15 STL files**. Print each one once, in number order.
+There are **6 print plates**:
 
 | STL | What's on it | Notes |
 |---|---|---|
-| `00_fit_check` | Corner gauge for the case floor | **Print first** (minutes, 2 mm thin) and check the fit |
-| `01_lid_clips` | All 4 monitor clips | Prints upside-down as exported. Use a brim. B = hinge side |
-| `02_pi_cradle` | Pi 5 cradle, corner guides | Two strap spots: use the one that misses the Pi's fan |
-| `03_fan_stand` | Stand for an 80 × 80 × 25 mm USB fan | The fan drops into the corner cups, blowing **up**. Optional fan screws go into the posts |
-| `04_pc_plinth` | PC honeycomb plinth | Front ports face you; rear guides are low so the back ports stay free |
-| `05_storage_bins` | Two bins on one plate | Finger notch at the front |
-| `06_strip_bay` | Power strip bay, two halves | They butt together; two Velcro straps hold the strip. Notches let the cords out |
-| `07_brick_cradle` | PC brick cradle | Put aluminum tape on the ribs under the brick (it gets warm) |
-| `08_cable_organizer` | Left-wall cable organizer | Prints lying on its side as exported. Stick its back to the wall with **VHB tape**, standing on the floor tile |
-| `09_floor_tile_c0_r0` … `c2_r1` | The 6 floor tiles | c = column from the left, r = row (r0 = front). Tiles **lock with built-in dovetail tabs**. The front-left tile includes the switch holder |
+| `01_lid_clips` | 4 monitor clips | Prints upside-down as exported. Use a brim. B = hinge side |
+| `02_corner_guides` | 12 corner guides | 4 each around the PC, the switch and the Pi. Set the device down, push a guide into each corner, tape them down |
+| `03_brackets` | 4 U-brackets | 2 for the PC brick (narrower), 2 for the power strip (wider). One near each end of the device |
+| `04_fan_stand` | Stand for an 80 × 80 × 25 mm USB fan | The fan drops into the corner cups, blowing **up**. Optional fan screws go into the posts |
+| `05_storage_bins` | 2 bins | Finger notch at the front |
+| `06_cable_organizer` | Left-wall cable organizer | Prints lying on its side as exported. Stands on the floor; stick its back to the wall with VHB tape |
 
-The tiles drop together from above: the tab on one tile fits the socket in the next. If the joints are too tight, raise `tab_clear` in `params.scad` and rebuild. Glue is optional. The other parts sit on the tiles; use VHB tape or the Velcro straps if they slide around while carrying.
+Slicer: 0.4 mm nozzle, 0.2 mm layers, **3 walls**, **15% infill**, no supports. A 0.28 mm "draft" layer height also works for the guides, brackets and bins.
 
-Slicer: 0.4 mm nozzle, 0.2 mm layers, **4 walls**, 25–30% gyroid, no supports. Holes are already sized +0.3 mm.
-Every part is at most 175 × 175 mm and well under 150 mm tall.
+**Also needed:** an 80 mm USB fan (5 V, 80 × 80 × 25), VHB tape, thin foam for the monitor clips, optional adhesive Velcro dots under the devices.
 
-**Also needed:** an 80 mm USB fan (5 V, 80 × 80 × 25), 20 mm Velcro straps, VHB tape, thin foam for the monitor clips, aluminum tape.
+**Pictures** (`cad/renders/`, made by Blender from detailed models of every device):
 
-Also in `cad/`:
-* `assembly_render.png` / `assembly_render_top.png`: Blender renders, lid open. `cyberdeck.blend`: open it in Blender to look around.
-* `assembly_top.png` / `assembly_3d.png`: the OpenSCAD preview (grey boxes = the hardware, red = keep-clear zones for plugs).
-* `lid_preview.scad`: the monitor and clips in the lid.
+| | |
+|---|---|
+| ![top](cad/renders/deck_top.png) | ![ports](cad/renders/deck_ports.png) |
+| Layout from above | Front row with the case hidden: every port faces you |
+| ![screen](cad/renders/deck_screen.png) | ![closed](cad/renders/deck_closed.png) |
+| The monitor in the lid | Closed for travel |
+
+`cad/cyberdeck.blend` is the same scene: open it in Blender to look around. `assembly_top.png` / `assembly_3d.png` are the quick OpenSCAD previews (grey boxes = the hardware, red = keep-clear zones), and `lid_preview.scad` shows the monitor and clips in the lid.
 
 ## Troubleshooting
 

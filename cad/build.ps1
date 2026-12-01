@@ -12,17 +12,13 @@ Get-ChildItem $out -Filter *.stl | Remove-Item   # start clean so old parts don'
 
 # name, source file, -D overrides
 $jobs = @(
-    @('00_fit_check',          'fit_check.scad',       @()),
     @('01_lid_clips',          'lid_clips.scad',       @()),
-    @('02_pi_cradle',          'pi_cradle.scad',       @()),
-    @('03_fan_stand',          'fan_stand.scad',       @()),
-    @('04_pc_plinth',          'k12_plinth.scad',      @()),
+    @('02_corner_guides',      'corner_guides.scad',   @()),
+    @('03_brackets',           'brackets.scad',        @()),
+    @('04_fan_stand',          'fan_stand.scad',       @()),
     @('05_storage_bins',       'storage_bins.scad',    @()),
-    @('06_strip_bay',          'strip_bay.scad',       @()),
-    @('07_brick_cradle',       'brick_cradle.scad',    @()),
-    @('08_cable_organizer',    'cable_organizer.scad', @())
+    @('06_cable_organizer',    'cable_organizer.scad', @())
 )
-foreach ($c in 0..2) { foreach ($r in 0..1) { $jobs += ,@("09_floor_tile_c${c}_r${r}", 'floor_tile.scad', @("col=$c", "row=$r")) } }
 
 foreach ($j in $jobs) {
     $name, $src, $defs = $j
@@ -53,8 +49,7 @@ $blender = @('C:\Program Files\Blender Foundation\Blender 5.3\blender.exe') +
 if (-not $blender) { Write-Host "`nBlender not found - skipping the renders."; exit 0 }
 $bdir = Join-Path $here 'blender'
 New-Item -ItemType Directory -Force $bdir | Out-Null
-$groups = 'case_base','case_lid','tiles','holders','accent','bins','clips',
-          'hw_pc','hw_pi','hw_switch','hw_brick','hw_strip','hw_fan','hw_fan_hub','hw_monitor'
+$groups = 'case_base','case_lid','printed','accent','bins','clips'
 Write-Host "`nBlender groups " -NoNewline
 foreach ($g in $groups) {
     # \" so Windows PowerShell 5.1 hands OpenSCAD real quotes (which="hw_pc")
