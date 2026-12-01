@@ -151,7 +151,7 @@ only from the Pi's case-network address). It also installs the Deck app.
 # --- 4. laptop ----------------------------------------------------------------------------
 function Step-Laptop {
     Say 'The laptop'
-    Write-Host 'Run this on the laptop, with its Ethernet in the case''s side-panel jack 2. It sets 10.48.0.20,'
+    Write-Host 'Run this on the laptop, with its Ethernet plugged into the case''s network switch. It sets 10.48.0.20,'
     Write-Host 'installs PowerToys (Mouse Without Borders) and tests the link to the PC and the Pi.'
     if (-not (Ask 'Is this the laptop, and is it plugged in?')) { return }
     Run-Ps (Join-Path $Repo 'laptop-windows\setup-laptop.ps1')

@@ -225,7 +225,7 @@ For alerts, go to Settings > Notifications. The **ntfy** or **Pushover** app on 
 
 ## Step 5: Laptop
 
-Plug the laptop's Ethernet into **side-panel jack 2**, then double-click **`laptop-windows\setup-laptop.cmd`**. It sets 10.48.0.20, installs PowerToys and tests the link to the PC and the Pi.
+Plug the laptop's Ethernet into the **case's network switch** (the Netgear GS105 at the front-left), then double-click **`laptop-windows\setup-laptop.cmd`**. It sets 10.48.0.20, installs PowerToys and tests the link to the PC and the Pi.
 
 **Mouse Without Borders** (PowerToys) on both PCs:
 1. Use the same security key on both.
@@ -488,7 +488,7 @@ The **Keybind Presets** mod (Forge + Fabric, Minecraft 1.20.1) is its own projec
 5. Turns travel mode off, if it's on.
 6. Shuts the PC down and waits until it really is off.
 
-Then the panel shows **your checklist**: side-panel cover, cables in the combs, monitor clips, power cord, laptop cable. **Shut down the Pi** unlocks once everything is ticked. Always use it before unplugging: pulling the power on a running Pi can corrupt its SD card. The page tells you when it's safe. Change the checklist in `"pack_checklist"` in `/etc/deck/config.json`.
+Then the panel shows **your checklist**: cables out of the organizer (nothing on the rim or seal), monitor clips, power cord, laptop cable. **Shut down the Pi** unlocks once everything is ticked. Always use it before unplugging: pulling the power on a running Pi can corrupt its SD card. The page tells you when it's safe. Change the checklist in `"pack_checklist"` in `/etc/deck/config.json`.
 
 **Arrival check:** when the deck is plugged in again, the Pi runs a quick check by itself about 30 seconds after starting and posts the result ("Deck check: all good", or what's wrong). It checks:
 * the case cable
@@ -542,7 +542,7 @@ Notes:
 
 1. **Static IPs on the case network.** The internal switch has no DHCP, so the PC, Pi and laptop wouldn't get addresses on their own. The scripts set them and leave out gateways.
 2. **Wake-on-LAN goes out the right port.** Plain `wakeonlan <MAC>` on the Pi broadcasts on Wi-Fi, and the PC is only on the case cable. The Deck Panel sends to `10.48.0.255` so the packet leaves through eth0.
-3. **Switch power.** If the switch is powered from the USB hub, and the hub hangs off the PC, the switch turns off with the PC. Then the Pi can't wake it. **Power the switch from one of the Pi's USB-A ports** (the Pi is always on). That also keeps the surge strip's spare outlet free for the Plan B monitor charger. If you buy a switch with a wall adapter instead, you'll need a **4-outlet** strip.
+3. **Switch power.** The switch must stay on while the PC is off, or the Pi can't wake the PC. The Netgear GS105 has its own 12 V wall adapter: plug it into the power strip (not anything switched by the PC), or power it from one of the Pi's USB-A ports with a **USB 5 V → 12 V step-up cable** (5.5 × 2.1 mm plug; the GS105 uses under 3 W), which saves an outlet.
 4. **Fast Startup off + ErP off.** Without both, many network cards can't wake the PC from fully off.
 5. **Pi-hole removed** (your call). DNS on the Pi is now only for the case network in travel mode.
 6. **Docker needs a signed-in user.** Both a woken PC and one restarting after a power cut need automatic sign-in. `setup-k12-agent.cmd` sets that up with Autologon.
@@ -551,46 +551,57 @@ Notes:
 
 ## 3D-printed parts (`cad/`)
 
-All sizes are in **`cad/params.scad`**. Anything marked `[CHECK]` is a spec default. Measure the real part, change the number, and run **`cad/build.cmd`**. That re-exports every STL into `cad/stl/` and checks that each one still fits the printer. You need OpenSCAD installed: `winget install OpenSCAD.OpenSCAD`.
+**No holes in the case.** Version 3 of the parts keeps the Apache 4800 watertight: nothing is cut into the walls. While the deck is open, the power and network cables run out over the rim through the **cable organizer** on the left wall. To travel, unplug them, coil them into a storage bin and close the lid. The organizer's top stays below the lid's seal, so it can stay in.
 
-**Print `01_keystone_test` first.** It has one keystone opening and one power-inlet opening. If the couplers are loose or tight, change `keystone_hole` / `iec_hole` and rebuild.
+![The deck in Blender, lid open](cad/assembly_render.png)
 
-There are **13 STL files**. Print each one once, in number order.
+**Layout** (top view, front = the latch side, where you sit):
+* **Front row**, every device with its ports facing you and a 40 mm channel in front for the plugs: the **Netgear GS105 switch** (its holder is built into the front-left floor tile), the **Pi 5** in its CanaKit case, the **80 mm USB fan** (blows straight up, pulling air from the PC's side and the floor vents), and the **Minisforum UM870 Slim PC** on its honeycomb plinth.
+* **Middle:** two **storage bins** (cables, adapters, an SSD) and open **cable room behind the PC**, so its back ports are reachable from above.
+* **Back row**, along the hinge: the **power strip bay** (low walls + Velcro straps, so any strip up to about 250 × 70 × 50 mm fits) and the **PC power brick cradle** (air gap underneath).
+* **Left wall:** the **cable organizer**: 6 snap-in slots (2 for power cords, 4 for thinner cables).
+
+The deck runs with the lid **open**: with no vents in the case, the fan blows the PC's heat out of the top. The temperature watchdog covers a closed lid by mistake.
+
+All sizes are in **`cad/params.scad`**, taken from the makers' published specs (UM870 Slim 130 × 126.5 × 50.4, GS105 94 × 100 × 27, VA1655 359 × 227). The few things with no published size are marked **`[MEASURE]`**. Change a number and run **`cad/build.cmd`**: it re-exports every STL into `cad/stl/`, checks each one fits the printer, and (if Blender is installed) rebuilds the renders and checks that the lid still closes. You need OpenSCAD: `winget install OpenSCAD.OpenSCAD`.
+
+### Before printing, check these `[MEASURE]` values
+1. **Case floor** (`tray`, 444 × 312, corner radius `tray_r` 20): print **`00_fit_check`** first. It's a thin corner gauge: put it in each corner of the empty case. If its outer edge touches both walls with no gap, the floor tiles fit. If not, measure and change `tray` / `tray_r`.
+2. **PC power brick** (`brick`, 150 × 65 × 35): Minisforum doesn't publish its size, so measure yours. The cradle's ends are open, so a longer brick is fine; a wider one needs `brick` changed.
+3. **Pi case** (`pi_case`, 65 × 95 × 30): CanaKit doesn't publish the case size.
+4. **Monitor edges** (`mon_thick` 20 / `mon_thin` 10, `thick_edge`): measured earlier. The datasheet only lists 17 mm overall.
+
+There are **15 STL files**. Print each one once, in number order.
 
 | STL | What's on it | Notes |
 |---|---|---|
-| `01_keystone_test` | One keystone + one power-inlet opening | **Print first** and check the fit |
-| `02_side_panels` | Outer + inner side-panel plates | Outer prints label-side down |
-| `03_cover_and_combs` | Travel cover + 6 cable combs | Use a brim (the combs are small and stand up) |
-| `04_lid_clips` | All 4 monitor clips | Prints upside-down as exported. Use a brim. B = hinge side |
-| `05_hub_pi_cradle` | USB hub holder + Pi 5 cradle in one part | Pi has two strap spots: use the one that misses its fan |
-| `06_power_cradle` | Brick + surge strip channels | Put aluminum tape on the ribs under the brick (it gets warm) |
-| `07_k12_plinth` | PC honeycomb vent plinth | |
-| `08_floor_tile_c0_r0` … `c2_r1` | The 6 floor tiles | c = column from the left, r = row (r0 = front). Tiles **lock with built-in dovetail tabs** (no loose keys). The 3 back tiles include the cable-lane rib. The front-left tile includes the switch holder |
+| `00_fit_check` | Corner gauge for the case floor | **Print first** (minutes, 2 mm thin) and check the fit |
+| `01_lid_clips` | All 4 monitor clips | Prints upside-down as exported. Use a brim. B = hinge side |
+| `02_pi_cradle` | Pi 5 cradle, corner guides | Two strap spots: use the one that misses the Pi's fan |
+| `03_fan_stand` | Stand for an 80 × 80 × 25 mm USB fan | The fan drops into the corner cups, blowing **up**. Optional fan screws go into the posts |
+| `04_pc_plinth` | PC honeycomb plinth | Front ports face you; rear guides are low so the back ports stay free |
+| `05_storage_bins` | Two bins on one plate | Finger notch at the front |
+| `06_strip_bay` | Power strip bay, two halves | They butt together; two Velcro straps hold the strip. Notches let the cords out |
+| `07_brick_cradle` | PC brick cradle | Put aluminum tape on the ribs under the brick (it gets warm) |
+| `08_cable_organizer` | Left-wall cable organizer | Prints lying on its side as exported. Stick its back to the wall with **VHB tape**, standing on the floor tile |
+| `09_floor_tile_c0_r0` … `c2_r1` | The 6 floor tiles | c = column from the left, r = row (r0 = front). Tiles **lock with built-in dovetail tabs**. The front-left tile includes the switch holder |
 
-The tiles drop together from above: the tab on one tile fits the socket in the next. If the joints are too tight, raise `tab_clear` in `params.scad` and rebuild. Glue is optional.
+The tiles drop together from above: the tab on one tile fits the socket in the next. If the joints are too tight, raise `tab_clear` in `params.scad` and rebuild. Glue is optional. The other parts sit on the tiles; use VHB tape or the Velcro straps if they slide around while carrying.
 
 Slicer: 0.4 mm nozzle, 0.2 mm layers, **4 walls**, 25–30% gyroid, no supports. Holes are already sized +0.3 mm.
-Every part is at most 175 × 175 mm and well under 150 mm tall. The plinth and the strap grooves have short flat bridges (24 mm or less), which print fine without supports.
+Every part is at most 175 × 175 mm and well under 150 mm tall.
+
+**Also needed:** an 80 mm USB fan (5 V, 80 × 80 × 25), 20 mm Velcro straps, VHB tape, thin foam for the monitor clips, aluminum tape.
 
 Also in `cad/`:
-* `assembly_top.png` / `assembly_3d.png`: all parts placed in the case.
-* `renders/`: a picture of every part sitting on a 175 mm bed (`sheet_1.png` = parts 1-7, `sheet_2.png` = the six tiles), plus `lid_preview.png` showing the monitor and clips in the lid.
-* `wall_cutout_template.svg`: print it at 100% and check the 50 mm bar with a ruler. Tape it on the outside of the left wall, drill the 8 mm corner holes, then cut along the inside of the thick line.
-
-### Before printing, measure these
-1. **Case floor** at the very bottom (`tray`, default 444 × 312) and the flat area on the left wall (the cutout is 135 × 42).
-2. **Monitor**: which long edge is the thick one (`thick_edge`), where the ports sit on the right edge (`clip_port_leg`, default 20 mm from the corner) and the bezel width (the lip overlaps 3 mm). The width uses the spec's 359 mm. A ~16 in measurement is probably the diagonal or includes the stand.
-3. **PC brick**, **surge strip** and **switch** sizes (`brick`, `strip`, `switch_sz`).
-4. Which face of the **USB hub** the ports are on (`hub_front_wall_h`).
-
-### Power entry changed: IEC inlet instead of a cord slot
-The spec's Plan A runs the surge strip's own cord out through a 25 × 12 mm slot. But its plug can't fit back through that slot, so you couldn't coil the cord inside for travel as the plan says. The panel now has a snap-in **IEC C14 inlet** opening by default. Buy a **pre-wired "C14 panel-mount (snap-in) to NEMA 5-15R" short cord**. Inside the case, the strip plugs into it. Outside, a normal PC power cord (C13) goes to the wall. To travel, just unplug that cord. There's no hand wiring of mains. If you'd still rather use the slot, set `power_entry = "slot"` and rebuild.
+* `assembly_render.png` / `assembly_render_top.png`: Blender renders, lid open. `cyberdeck.blend`: open it in Blender to look around.
+* `assembly_top.png` / `assembly_3d.png`: the OpenSCAD preview (grey boxes = the hardware, red = keep-clear zones for plugs).
+* `lid_preview.scad`: the monitor and clips in the lid.
 
 ## Troubleshooting
 
 * **Wake does nothing:** check the PC BIOS (WoL on, ErP off) and that Fast Startup is off. The switch must stay powered while the PC is off (fix 3). Run `deck-status` on the Pi.
-* **Laptop can't reach 10.48.0.10:** re-run the scripts and check that the cable goes to side-panel **jack 2** (switch), not jack 1 (router).
+* **Laptop can't reach 10.48.0.10:** re-run the scripts and check that the laptop's cable goes into the case's network switch.
 * **Only the left channel of PC audio:** sign out and back in after install-apps, or turn on Settings > Accessibility > Audio > Mono audio.
 * **Hum in the headphones:** add the 3.5 mm ground loop isolator on the desk side.
 * **"PC agent not linked" / agent not answering:** on the Pi, run `sudo deck-link-k12 <user>` again and read what it prints. On the PC, check that the `sshd` service is running, and look in `C:\deck\agent\agent.log`. If you reinstall Windows, run `setup-k12-agent.cmd` and `deck-link-k12` again.

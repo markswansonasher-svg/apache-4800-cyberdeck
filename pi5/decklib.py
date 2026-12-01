@@ -68,7 +68,7 @@ DEFAULT_CONFIG = {
     "pack_warn_s": 60,              # warning to players before the server stops
     "pack_cool_c": 55,              # wait for the PC CPU to drop below this before shutdown
     "pack_cool_max_s": 300,
-    "pack_checklist": ["Side-panel cover on", "Cables in the combs",
+    "pack_checklist": ["Cables out of the organizer, nothing on the rim or seal",
                        "Monitor clips seated", "Power cord unplugged and stored",
                        "Laptop cable unplugged (and travel-off.cmd run)"],
     # modpacks (README "Modpacks")

@@ -8,6 +8,7 @@ secrets/
 setup-progress.json
 
 # Built
+cad/blender/
 k12-windows/app/Deck.exe
 *.exe
 __pycache__/
@@ -21,3 +22,4 @@ __pycache__/
 Thumbs.db
 Desktop.ini
 .DS_Store
+*.blend1
